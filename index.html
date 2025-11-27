@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo Oculto - Mercearia Azul</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">Mercearia Azul</h1>
+        </div>
+    </header>
+
+    <!-- Página de Entrada -->
+    <section id="page-entry" class="page active">
+        <div class="container">
+            <div class="card">
+                <h2 class="title">🎁 Amigo Oculto - Mercearia Azul</h2>
+                <p class="description">
+                    O amigo oculto é uma tradição de confraternização onde cada participante sorteia 
+                    aleatoriamente o nome de outra pessoa para presentear. É uma forma divertida de 
+                    celebrar juntos e fortalecer os laços da equipe!
+                </p>
+                <button class="btn btn-primary btn-large" onclick="showCreateForm()">
+                    ✨ Criar Novo Sorteio
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formulário de Criação do Sorteio -->
+    <section id="page-create" class="page">
+        <div class="container">
+            <div class="card">
+                <h2 class="title">📝 Criar Novo Sorteio</h2>
+                <form id="form-create" onsubmit="handleCreateForm(event)">
+                    <div class="form-group">
+                        <label for="event-name">Nome do Evento *</label>
+                        <input 
+                            type="text" 
+                            id="event-name" 
+                            name="eventName" 
+                            placeholder="Ex: Amigo Oculto Mercearia Azul - Dezembro 2025"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="min-value">Valor Mínimo (R$)</label>
+                            <input 
+                                type="number" 
+                                id="min-value" 
+                                name="minValue" 
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="max-value">Valor Máximo (R$)</label>
+                            <input 
+                                type="number" 
+                                id="max-value" 
+                                name="maxValue" 
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="event-date">Data do Evento *</label>
+                        <input 
+                            type="date" 
+                            id="event-date" 
+                            name="eventDate" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="event-description">Descrição / Dicas do Presente</label>
+                        <textarea 
+                            id="event-description" 
+                            name="eventDescription" 
+                            rows="4"
+                            placeholder="Ex: Presente criativo relacionado ao trabalho, algo que a pessoa goste..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="showEntryPage()">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Próxima Etapa →
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Adição de Participantes -->
+    <section id="page-participants" class="page">
+        <div class="container">
+            <div class="card">
+                <h2 class="title">👥 Adicionar Participantes</h2>
+                <p class="subtitle">Adicione pelo menos 3 participantes para realizar o sorteio</p>
+                
+                <div class="participants-counter">
+                    <span id="participants-count">0</span> participantes adicionados
+                </div>
+
+                <div class="form-group">
+                    <label for="participant-name">Nome Completo do Participante</label>
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="participant-name" 
+                            placeholder="Digite o nome completo"
+                            onkeypress="handleParticipantKeyPress(event)"
+                        >
+                        <button type="button" class="btn btn-primary" onclick="addParticipant()">
+                            + Adicionar
+                        </button>
+                    </div>
+                </div>
+
+                <div id="participants-list" class="participants-list">
+                    <!-- Lista de participantes será inserida aqui -->
+                </div>
+
+                <div id="participants-error" class="error-message" style="display: none;"></div>
+
+                <div class="info-box" style="margin-top: 20px; padding: 15px; background-color: #e3f2fd; border-radius: 6px; border-left: 4px solid var(--azul-marinho);">
+                    <strong>💡 Dica:</strong> Os participantes podem adicionar suas listas de desejos após o sorteio através dos links individuais que serão gerados.
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="goBackToCreate()">
+                        ← Voltar
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="showReviewPage()" id="btn-review" disabled>
+                        Revisar e Sortear →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página de Revisão Pré-Sorteio -->
+    <section id="page-review" class="page">
+        <div class="container">
+            <div class="card">
+                <h2 class="title">🔍 Revisão do Sorteio</h2>
+                
+                <div class="review-section">
+                    <h3>Informações do Evento</h3>
+                    <div class="review-item">
+                        <strong>Nome:</strong> <span id="review-event-name"></span>
+                    </div>
+                    <div class="review-item">
+                        <strong>Data:</strong> <span id="review-event-date"></span>
+                    </div>
+                    <div class="review-item" id="review-values" style="display: none;">
+                        <strong>Valor:</strong> <span id="review-value-range"></span>
+                    </div>
+                    <div class="review-item" id="review-description" style="display: none;">
+                        <strong>Descrição:</strong> <span id="review-event-description"></span>
+                    </div>
+                </div>
+
+                <div class="review-section">
+                    <h3>Participantes (<span id="review-participants-count"></span>)</h3>
+                    <ul id="review-participants-list" class="review-list"></ul>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="goBackToParticipants()">
+                        ← Voltar e Editar
+                    </button>
+                    <button type="button" class="btn btn-primary btn-large" onclick="performDraw()">
+                        ✨ Confirmar e Sortear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página de Links de Compartilhamento (Após Sorteio) -->
+    <section id="page-share-links" class="page">
+        <div class="container">
+            <div class="card">
+                <h2 class="title">🔗 Links de Compartilhamento</h2>
+                <p class="subtitle">Compartilhe o link único de cada participante para que eles vejam seu resultado</p>
+                
+                <div class="info-box" style="margin-bottom: 25px; padding: 15px; background-color: #fff3cd; border-radius: 6px; border-left: 4px solid #ffc107;">
+                    <strong>⚠️ Importante:</strong> Cada participante deve receber apenas seu próprio link. Não compartilhe todos os links com todos os participantes!
+                </div>
+
+                <div id="share-links-list" class="share-links-list">
+                    <!-- Links serão inseridos aqui -->
+                </div>
+
+                <div class="form-actions" style="margin-top: 30px;">
+                    <button type="button" class="btn btn-primary" onclick="copyAllLinks()">
+                        📋 Copiar Todos os Links
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="goToHome()">
+                        🏠 Voltar ao Início
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página de Resultados (Para Participantes) -->
+    <section id="page-results" class="page">
+        <div class="container">
+            <div class="card result-card">
+                <div id="result-content">
+                    <h2 class="title">🎉 Resultado do Sorteio!</h2>
+                    <p class="subtitle" id="result-event-name"></p>
+                    <div class="result-display">
+                        <p class="result-label">Você tirou:</p>
+                        <p class="result-name" id="result-name"></p>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button class="btn btn-primary" onclick="copyResult()">
+                            📋 Copiar Resultado
+                        </button>
+                        <button class="btn btn-primary" onclick="shareWhatsApp()">
+                            💬 Compartilhar por WhatsApp
+                        </button>
+                        <button class="btn btn-secondary" onclick="viewWishlist()">
+                            🎁 Ver/Editar Minha Lista de Desejos
+                        </button>
+                        <button class="btn btn-secondary" onclick="goToHome()">
+                            🏠 Voltar ao Início
+                        </button>
+                    </div>
+                </div>
+
+                <div id="result-loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Carregando resultado...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página de Wishlist -->
+    <section id="page-wishlist" class="page">
+        <div class="container">
+            <div class="card">
+                <h2 class="title">🎁 Lista de Desejos</h2>
+                <p class="subtitle" id="wishlist-subtitle">Adicione itens que você gostaria de receber</p>
+                
+                <div class="form-group">
+                    <label for="wishlist-item">Adicionar Item à Lista</label>
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="wishlist-item" 
+                            placeholder="Ex: Livro de programação, Perfume, Fones de ouvido..."
+                            onkeypress="handleWishlistKeyPress(event)"
+                        >
+                        <button type="button" class="btn btn-primary" onclick="addWishlistItem()">
+                            + Adicionar
+                        </button>
+                    </div>
+                </div>
+
+                <div id="wishlist-items" class="wishlist-list">
+                    <!-- Itens da wishlist serão inseridos aqui -->
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="goBackToResults()">
+                        ← Voltar aos Resultados
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="shareWishlistLink()">
+                        🔗 Compartilhar Link da Lista
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
